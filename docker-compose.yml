@@ -1,0 +1,45 @@
+version: "3.8"
+
+services:
+  db:
+    image: priyanka212/todoapprepo:mysql8.0
+    container_name: newsqlcont
+    environment:
+      MYSQL_ROOT_PASSWORD: "Passw0rd@123"
+      MYSQL_DATABASE: "todoappdb"
+      MYSQL_USER: "todo"
+      MYSQL_PASSWORD: "todo123"
+    volumes:
+      - dbdata:/var/lib/mysql
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - todoappnet1
+
+  todoapp:
+    image: priyanka212/todoapprepo:todoappimgv2
+    container_name: newappcont
+    env_file:
+      - .env
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - todoappnet1
+
+volumes:
+  dbdata:
+
+networks:
+  todoappnet1:
+    driver: bridge
